@@ -22,14 +22,14 @@ const COLS = [
     links: [
       ["Instagram @tripit.eg", SOCIAL.instagram],
       ["TikTok @tripit.eg", SOCIAL.tiktok],
-      ["WhatsApp", SOCIAL.whatsapp],
+      ...(SOCIAL.whatsapp ? ([["WhatsApp", SOCIAL.whatsapp]] as const) : []),
     ],
   },
   {
     title: "Start",
     links: [
       ["Request a trip", "#request"],
-      ["Talk to a planner", SOCIAL.whatsapp],
+      ...(SOCIAL.whatsapp ? ([["Talk to a planner", SOCIAL.whatsapp]] as const) : []),
     ],
   },
 ] as const;
@@ -46,7 +46,7 @@ export function SiteFooter() {
         </div>
         {COLS.map((c) => (
           <nav key={c.title} aria-label={c.title}>
-            <h3 className="eyebrow font-sans! tracking-[0.18em]!">{c.title}</h3>
+            <p className="eyebrow font-sans! tracking-[0.18em]!">{c.title}</p>
             <ul className="mt-5 space-y-2.5 text-[13px]">
               {c.links.map(([label, href]) => (
                 <li key={label}>
@@ -67,10 +67,8 @@ export function SiteFooter() {
         <Separator className="mt-14" />
         <div className="flex flex-col justify-between gap-2 py-6 text-[11px] text-muted-foreground sm:flex-row">
           <p>© 2026 Tripit · Part of MK Agency</p>
-          <p>
-            <a href="#" className="hover:text-foreground">Terms</a> ·{" "}
-            <a href="#" className="hover:text-foreground">Privacy</a>
-          </p>
+          {/* TODO: link these once the Terms and Privacy pages exist (and add them to sitemap.ts). */}
+          <p>Terms · Privacy</p>
         </div>
       </div>
     </footer>

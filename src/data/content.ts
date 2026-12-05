@@ -3,8 +3,8 @@
 export const SOCIAL = {
   instagram: "https://www.instagram.com/tripit.eg/",
   tiktok: "https://www.tiktok.com/@tripit.eg",
-  // TODO: replace with the real WhatsApp number, e.g. https://wa.me/20XXXXXXXXXX
-  whatsapp: "https://wa.me/",
+  /** Set NEXT_PUBLIC_WHATSAPP_URL (e.g. https://wa.me/20XXXXXXXXXX). Unset = WhatsApp links are hidden. */
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_URL?.trim() || null,
 } as const;
 
 /** Hero background film. Drop the video at public/videos/hero.mp4 (and optionally hero.webm). */

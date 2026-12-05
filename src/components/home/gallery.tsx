@@ -27,7 +27,7 @@ function GalleryTile({ tile }: { tile: Tile }) {
         href={tile.href}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`${tile.alt} (${tile.duration}, opens Instagram)`}
+        aria-label={`Film · ${tile.duration} — ${tile.alt.replace(/^Film: /, "")} (opens Instagram)`}
         className="group relative block overflow-hidden rounded-2xl"
       >
         {img}

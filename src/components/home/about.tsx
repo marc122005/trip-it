@@ -3,10 +3,10 @@ import Image from "next/image";
 import { Reveal } from "./reveal";
 import type { HomeData } from "./types";
 
-function Pill({ src, alt }: { src: string; alt: string }) {
+function Pill({ src }: { src: string }) {
   return (
     <span className="relative mx-[0.12em] inline-block h-[0.82em] w-[1.9em] overflow-hidden rounded-full align-[-0.08em]">
-      <Image src={src} alt={alt} fill sizes="240px" className="object-cover" />
+      <Image src={src} alt="" fill sizes="240px" className="object-cover" />
     </span>
   );
 }
@@ -18,8 +18,8 @@ export function About({ stats }: { stats: HomeData["stats"] }) {
         <Reveal>
           <p className="eyebrow">01 · Who we are</p>
           <h2 className="display-1 mt-8 text-[clamp(2.4rem,7.4vw,6.2rem)] font-medium">
-            Senior trips <Pill src="/photos/fayoum-crowd.jpg" alt="Students on the Fayoum dunes" /> planned end to end{" "}
-            <Pill src="/photos/sokhna-jetski.jpg" alt="A jet ski in Ain Sokhna" /> and remembered for years.
+            Senior trips <Pill src="/photos/fayoum-crowd.jpg" /> planned end to end{" "}
+            <Pill src="/photos/sokhna-jetski.jpg" /> and remembered for years.
           </h2>
         </Reveal>
 

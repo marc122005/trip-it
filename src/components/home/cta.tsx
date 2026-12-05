@@ -2,6 +2,7 @@ import { ArrowRight, MessageCircle } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { SOCIAL } from "~/data/content";
+import { SITE } from "~/lib/site";
 
 import { Reveal } from "./reveal";
 
@@ -17,15 +18,21 @@ export function Cta() {
           <h2 className="display-1 max-w-[15ch] text-[clamp(3rem,9vw,7rem)]">Plan the trip they will talk about.</h2>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg" className="bg-primary-foreground text-primary hover:bg-primary-foreground/85">
-              <a href="mailto:hello@tripit.eg?subject=Request%20a%20trip">
+              {/* Email if NEXT_PUBLIC_CONTACT_EMAIL is set, otherwise the Instagram profile. */}
+              <a
+                href={SITE.contactEmail ? `mailto:${SITE.contactEmail}?subject=Request%20a%20trip` : SOCIAL.instagram}
+                {...(SITE.contactEmail ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+              >
                 Request a trip <ArrowRight />
               </a>
             </Button>
-            <Button asChild size="lg" variant="outline-ink">
-              <a href={SOCIAL.whatsapp} target="_blank" rel="noopener noreferrer">
-                <MessageCircle /> WhatsApp us
-              </a>
-            </Button>
+            {SOCIAL.whatsapp && (
+              <Button asChild size="lg" variant="outline-ink">
+                <a href={SOCIAL.whatsapp} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle /> WhatsApp us
+                </a>
+              </Button>
+            )}
           </div>
         </Reveal>
       </div>

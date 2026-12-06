@@ -25,6 +25,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
 }
 
 /* Tripit is a dark-first brand: near-black surfaces, one yellow. */
@@ -47,6 +49,9 @@
   --border: rgb(255 255 255 / 0.1);
   --input: rgb(255 255 255 / 0.15);
   --ring: #fedb00;
+  /* Status colours (admin forms) */
+  --destructive: #ff7a6b;
+  --success: #7ee2a8;
 }
 
 @layer base {

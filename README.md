@@ -11,30 +11,75 @@ npm run build
 npm run typecheck
 ```
 
-## How it fits together
+## Project map
 
-- **Public page (`/`)** is static and regenerated from Supabase. Every section is an async Server Component that reads its own data (`src/lib/content/queries.ts`); each query is cached in the Next.js Data Cache under its own tag. Saving in `/admin` revalidates that tag, so the site updates right away. As a safety net the page also refreshes at least hourly (covers edits made directly in the Supabase dashboard).
-- **Admin (`/admin`)** is a small CMS: Supabase Auth (email + password), dynamic Server Components for reading, Server Actions for writing. Every write is validated on the server and authorised twice: in the action (`is_admin()`) and by Row Level Security in the database.
-- **Uploads** go straight from the browser to Supabase Storage (with real progress), as the signed-in admin; Storage policies only accept admins. Photos are resized in the browser first (max 2400 px, WebP), so 5–25 MB phone photos upload in seconds and lose their EXIF/GPS data. The database stores the public URL. Replaced, deleted or abandoned (never saved) uploads are removed from Storage.
-- **Unsaved changes** are protected: leaving a form with edits or uploads asks first.
-- **No service-role key** is used anywhere. The app only uses the public (publishable/anon) key; RLS decides what each request can do.
+Three layers, each in its own folder: **routes** (`src/app`) decide what URL shows what, **components** draw it,
+and **lib** fetches, validates and saves data. The database lives in `supabase/`; static files in `public/`.
 
 ```
-supabase/
-  migrations/                     schema + RLS, storage buckets + policies, API grants, private.is_admin (run in order)
-  seed.sql                        the content the site shipped with (safe to re-run)
-  tests/rls_checks.sql            RLS / constraint checks (runs in a rolled-back transaction)
 src/
-  middleware.ts                   /admin only: refreshes the session, sends signed-out users to /admin/login
-  app/page.tsx, loading.tsx, error.tsx   public page and its loading / error states
-  app/admin/                      login, dashboard, list + edit pages, Server Actions (actions.ts)
-  components/home/                page sections (Server Components) + skeletons
-  components/admin/               admin form, upload fields, delete row, nav
-  lib/supabase/                   clients (server, browser, public), env, database types
-  lib/content/                    cached public queries, cache tags, formatting
-  lib/admin/                      resource config (fields per content type), validation, auth, uploads
-  lib/storage.ts                  buckets, size/type limits, URL helpers
+├── app/                        ROUTES (Next.js App Router: folder = URL)
+│   ├── (site)/                 public website "/"  (the brackets mean: not part of the URL)
+│   │   ├── page.tsx            the home page: puts the sections together
+│   │   ├── loading.tsx         skeleton while it loads
+│   │   └── error.tsx           "We hit a bump" screen with Try again
+│   ├── admin/                  content dashboard "/admin"
+│   │   ├── login/page.tsx      sign-in page
+│   │   ├── (dashboard)/        everything behind sign-in
+│   │   │   ├── page.tsx        overview (one card per content type)
+│   │   │   ├── [resource]/page.tsx        list of trips, gallery items, …
+│   │   │   └── [resource]/[id]/page.tsx   edit one item ("new" = add)
+│   │   └── actions.ts          all saves, deletes, sign-in/out (runs on the server)
+│   ├── layout.tsx              <html>, fonts, site-wide SEO + icons
+│   └── not-found, global-error, manifest, robots, sitemap   app-wide special files
+│
+├── components/                 UI
+│   ├── home/                   one file per home page section (hero, about, gallery, …)
+│   ├── admin/                  dashboard UI (form, upload field, nav, …)
+│   ├── shared/                 used by both (error screen)
+│   ├── ui/                     basic building blocks (button, input, badge, sheet)
+│   └── seo/, analytics/        JSON-LD tag, Google Analytics
+│
+├── lib/                        LOGIC (no UI)
+│   ├── content/                reading the public content from Supabase (+ caching, formatting)
+│   ├── admin/                  dashboard logic: what each content type's form has (resources.ts),
+│   │                           server-side checks (validation.ts), sign-in check, photo uploads
+│   ├── supabase/               Supabase connections (server, browser) and database types
+│   ├── site.ts                 site name, SEO texts, social links, icon/share-image paths
+│   ├── storage.ts              upload buckets and size/type limits
+│   ├── structured-data.ts      Google structured data (JSON-LD)
+│   └── utils.ts
+├── middleware.ts               protects /admin (sends signed-out visitors to the login page)
+├── styles/globals.css          colours, fonts, Tailwind theme
+└── fonts/
+
+public/                         files served as-is
+├── brand/                      icon.png (browser tab, 512px), apple-icon.png (home screen, 180px)
+├── social/share-image.jpg      picture shown when the site is shared (WhatsApp, Facebook, X)
+├── logo/, photos/              logo and the original site photos
+├── videos/                     optional fallback hero film
+└── favicon.ico
+
+supabase/                       DATABASE
+├── migrations/                 tables, security rules, storage buckets (run in order)
+├── seed.sql                    the original site content
+└── tests/rls_checks.sql        security checks (changes nothing)
 ```
+
+**Where do I change…?**
+- Text, photos, trips, prices, numbers → the dashboard at `/admin` (not the code).
+- The look of a section → `src/components/home/<section>.tsx`.
+- Which fields a dashboard form has → `src/lib/admin/resources.ts`.
+- Site name, SEO description, social links → `src/lib/site.ts`.
+- Browser icon / share picture → replace the files in `public/brand/` or `public/social/` (same names and sizes).
+
+### How it works
+
+- **Public page (`/`)** is static and regenerated from Supabase. Every section is an async Server Component that reads its own data (`src/lib/content/queries.ts`); each query is cached under its own tag, and saving in `/admin` refreshes that tag, so the site updates right away. As a safety net the page also refreshes at least hourly.
+- **Admin (`/admin`)**: Supabase Auth (email + password); every save is validated on the server and authorised twice: in the action and by Row Level Security in the database (`private.is_admin()`).
+- **Uploads** go straight from the browser to Supabase Storage with real progress. Photos are resized in the browser first (max 2400 px, WebP), so phone photos upload fast and lose their GPS data. Replaced, deleted or abandoned uploads are removed from Storage.
+- **Unsaved changes** are protected: leaving a form with edits asks first.
+- **No service-role key** is used anywhere; RLS decides what each request can do.
 
 ### Content types (tables)
 
@@ -110,8 +155,8 @@ Copy `.env.example` to `.env.local` and fill in what you have. These are optiona
 Where things live:
 - Site-wide metadata: `src/app/layout.tsx`, values in `src/lib/site.ts`
 - `src/app/robots.ts` (blocks `/admin`), `src/app/sitemap.ts` (add new public routes here), `src/app/manifest.ts`, `src/app/not-found.tsx`
-- Structured data: `src/lib/schema.ts` (Organization, WebSite, WebPage; facts from the site only)
-- Social images: `src/app/opengraph-image.jpg`, `twitter-image.jpg`; icons: `src/app/icon.png`, `apple-icon.png`, `public/favicon.ico`
+- Structured data: `src/lib/structured-data.ts` (Organization, WebSite, WebPage; facts from the site only)
+- Social image: `public/social/share-image.jpg` (1200×630); icons: `public/brand/icon.png`, `apple-icon.png`, `public/favicon.ico` (paths in `BRAND_ASSETS`, `src/lib/site.ts`)
 - Hero film: upload it in */admin → Hero*. Files dropped in `public/videos/hero.mp4` / `hero.webm` still work as a fallback when nothing is uploaded.
 
 ## Notes

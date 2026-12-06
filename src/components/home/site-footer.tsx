@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 import { Separator } from "~/components/ui/separator";
-import { SOCIAL } from "~/data/content";
+import { SOCIAL } from "~/lib/site";
 
 
 //SOCIAL links

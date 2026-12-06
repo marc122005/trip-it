@@ -3,7 +3,7 @@ import Image from "next/image";
 
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { SOCIAL } from "~/data/content";
+import { SOCIAL } from "~/lib/site";
 import { formatStat, linkProps } from "~/lib/content/format";
 import { getGalleryItems, getSection, getStats } from "~/lib/content/queries";
 import type { StatKey } from "~/lib/supabase/database.types";

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { SITE } from "~/lib/site";
+import { BRAND_ASSETS, SITE } from "~/lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -12,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#0a0a09",
     theme_color: "#0a0a09",
     icons: [
-      { src: "/icon.png", sizes: "512x512", type: "image/png" },
-      { src: "/apple-icon.png", sizes: "180x180", type: "image/png" },
+      { src: BRAND_ASSETS.icon, sizes: "512x512", type: "image/png" },
+      { src: BRAND_ASSETS.appleIcon, sizes: "180x180", type: "image/png" },
     ],
   };
 }

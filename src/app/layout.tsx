@@ -4,7 +4,7 @@ import { type Metadata, type Viewport } from "next";
 import localFont from "next/font/local";
 
 import { GoogleAnalytics } from "~/components/analytics/google-analytics";
-import { SITE } from "~/lib/site";
+import { BRAND_ASSETS, SITE } from "~/lib/site";
 
 const geist = localFont({
   src: "../fonts/geist-latin-wght-normal.woff2",
@@ -27,7 +27,8 @@ export const metadata: Metadata = {
   applicationName: SITE.name,
   category: "travel",
   alternates: { canonical: "/" },
-  // Social images come from src/app/opengraph-image.jpg and twitter-image.jpg (Next file convention).
+  // Icons and the link-preview image live in public/brand and public/social (see BRAND_ASSETS).
+  icons: { icon: BRAND_ASSETS.icon, apple: BRAND_ASSETS.appleIcon },
   openGraph: {
     type: "website",
     siteName: SITE.name,
@@ -35,8 +36,14 @@ export const metadata: Metadata = {
     description: SITE.description,
     url: "/",
     locale: SITE.locale,
+    images: [BRAND_ASSETS.shareImage],
   },
-  twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE.title,
+    description: SITE.description,
+    images: [BRAND_ASSETS.shareImage],
+  },
   robots: {
     index: true,
     follow: true,

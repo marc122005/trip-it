@@ -3,7 +3,7 @@
 import { AdminLink as Link } from "~/components/admin/admin-link";
 import { useEffect } from "react";
 
-import { ErrorState } from "~/components/error-state";
+import { ErrorState } from "~/components/shared/error-state";
 import { Button } from "~/components/ui/button";
 
 export default function AdminError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {

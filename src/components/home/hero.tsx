@@ -5,7 +5,7 @@ import { ArrowRight, Play } from "lucide-react";
 import Image from "next/image";
 
 import { Button } from "~/components/ui/button";
-import { HERO_FILM } from "~/data/content";
+import { HERO_FILM } from "~/lib/site";
 import { formatDateRange, formatEgp, linkProps } from "~/lib/content/format";
 import { getHero, getUpcomingTrips } from "~/lib/content/queries";
 

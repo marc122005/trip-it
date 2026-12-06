@@ -1,10 +1,9 @@
 import { ArrowRight, MessageCircle } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
-import { SOCIAL } from "~/data/content";
+import { SITE, SOCIAL } from "~/lib/site";
 import { linkProps } from "~/lib/content/format";
 import { getSection } from "~/lib/content/queries";
-import { SITE } from "~/lib/site";
 
 import { Reveal } from "./reveal";
 

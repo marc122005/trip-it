@@ -166,3 +166,20 @@ Where things live:
 - ESLint is not configured in this project; `npm run typecheck` and `npm run build` are the checks.
 
 TODO: link Terms and Privacy in the footer once those pages exist, and add them to `sitemap.ts`.
+
+## Online payments (Paymob)
+
+Guest checkout: a visitor clicks a trip card → `/trips/<id>/book` → enters name, email, phone → **Pay now** →
+Paymob Unified Checkout (Intention API) → back to `/booking/<id>`, which shows the status from the database.
+
+- **Amount** always comes from `trips.price_egp` (copied to the booking); the browser can't change it.
+- **Ownership**: the booking's random access token lives in an HttpOnly cookie; the database stores only its hash.
+- **Paid** is set only by the webhook `POST /api/paymob/webhook` after HMAC-SHA512 verification (timing-safe),
+  integration, reference, amount and currency checks, inside one DB function (`apply_paymob_transaction`)
+  that is idempotent (unique Paymob transaction id + row lock). The return redirect is never trusted.
+- Code: `src/lib/payments/` (config, Paymob client, HMAC, bookings), `src/app/(site)/booking/actions.ts`,
+  `src/app/api/paymob/webhook/route.ts`, `src/components/booking/`. Tables: `bookings`, `payments`
+  (migration `20261207120000_bookings_payments.sql`), readable by admins only.
+- Switched off automatically until all `PAYMOB_*`, `APP_URL` and `SUPABASE_SECRET_KEY` are set (see `.env.example`).
+- `npm test` runs the HMAC unit tests.
+

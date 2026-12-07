@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import { ArrowRight, Play } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 import { Button } from "~/components/ui/button";
 import { HERO_FILM } from "~/lib/site";
@@ -84,10 +85,12 @@ export async function Hero() {
               <p className="eyebrow mb-3">{hero.trips_heading}</p>
               <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
                 {trips.map((t) => (
-                  <li
-                    key={t.id}
-                    className="flex min-w-[17.5rem] snap-start items-center gap-3 rounded-2xl border border-white/10 bg-black/45 p-2 backdrop-blur-md lg:min-w-0"
-                  >
+                  <li key={t.id} className="min-w-[17.5rem] snap-start lg:min-w-0">
+                    <Link
+                      href={`/trips/${t.id}/book`}
+                      aria-label={`Book ${t.title}`}
+                      className="flex h-full items-center gap-3 rounded-2xl border border-white/10 bg-black/45 p-2 backdrop-blur-md transition-colors outline-none hover:border-primary/60 focus-visible:ring-[3px] focus-visible:ring-ring/60"
+                    >
                     <Image
                       src={t.image_url}
                       alt={t.image_alt}
@@ -104,6 +107,7 @@ export async function Hero() {
                         <span className="text-[11px] font-normal text-foreground/60">per student</span>
                       </p>
                     </div>
+                    </Link>
                   </li>
                 ))}
               </ul>

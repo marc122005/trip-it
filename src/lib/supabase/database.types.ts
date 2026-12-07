@@ -96,6 +96,39 @@ export type AfterTripRow = Collection & {
   is_film: boolean;
 };
 
+export type BookingStatus = "pending" | "paid" | "cancelled";
+export type PaymentStatus = "pending" | "paid" | "failed";
+
+export type BookingRow = Timestamps & {
+  id: string;
+  trip_id: string;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string;
+  amount_cents: number;
+  currency: "EGP";
+  status: BookingStatus;
+  access_token_hash: string;
+  paid_at: string | null;
+};
+
+export type PaymentRow = Timestamps & {
+  id: string;
+  booking_id: string;
+  reference: string;
+  amount_cents: number;
+  currency: "EGP";
+  status: PaymentStatus;
+  paymob_intention_id: string | null;
+  paymob_client_secret: string | null;
+  paymob_order_id: number | null;
+  paymob_transaction_id: number | null;
+  failure_reason: string | null;
+  processed_at: string | null;
+};
+
+export type ApplyPaymobResult = "paid" | "failed" | "duplicate" | "not_found" | "mismatch";
+
 type Writable<Row> = Omit<Row, "created_at" | "updated_at">;
 type WithOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 type CollectionDefaults = "id" | "display_order" | "is_active";
@@ -115,9 +148,41 @@ export type Database = {
       process_steps: Table<StepRow, CollectionInsert<StepRow>>;
       gallery_items: Table<GalleryRow, CollectionInsert<GalleryRow>>;
       after_trip_cards: Table<AfterTripRow, CollectionInsert<AfterTripRow>>;
+      bookings: Table<
+        BookingRow,
+        WithOptional<Writable<BookingRow>, "id" | "currency" | "status" | "paid_at">
+      >;
+      payments: Table<
+        PaymentRow,
+        WithOptional<
+          Writable<PaymentRow>,
+          | "id"
+          | "currency"
+          | "status"
+          | "paymob_intention_id"
+          | "paymob_client_secret"
+          | "paymob_order_id"
+          | "paymob_transaction_id"
+          | "failure_reason"
+          | "processed_at"
+        >
+      >;
     };
     Views: Record<never, never>;
-    Functions: Record<never, never>;
+    Functions: {
+      apply_paymob_transaction: {
+        Args: {
+          p_reference: string;
+          p_transaction_id: number;
+          p_order_id: number;
+          p_amount_cents: number;
+          p_currency: string;
+          p_success: boolean;
+          p_failure_reason: string | null;
+        };
+        Returns: ApplyPaymobResult;
+      };
+    };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;
   };

@@ -1,6 +1,6 @@
 /**
  * Public Supabase settings. Both values are safe to ship to the browser: access is governed by RLS.
- * The service role key is never used by this app.
+ * The secret (service role) key is used only by the server-side payment code: see lib/payments/config.ts.
  *
  * NEXT_PUBLIC_* variables must be referenced literally so Next.js can inline them in client bundles.
  */

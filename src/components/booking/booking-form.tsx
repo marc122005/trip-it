@@ -4,7 +4,7 @@ import { CreditCard, Loader2, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
-import { createBookingAndCheckout, type CheckoutResult } from "~/app/(site)/booking/actions";
+import type { CheckoutResult } from "~/app/(site)/booking/actions";
 import { Button } from "~/components/ui/button";
 import { Input, Label } from "~/components/ui/input";
 
@@ -27,7 +27,10 @@ export function BookingForm({ tripId, amountLabel }: { tripId: string; amountLab
     setResult(null);
     setPending(true);
     try {
-      const res = await createBookingAndCheckout(formData);
+      // Plain fetch to a Route Handler (not a Server Action): no page re-render, so the jump to Paymob
+      // is reliable on mobile browsers. The response sets the booking cookie.
+      const response = await fetch("/api/bookings", { method: "POST", body: formData, credentials: "same-origin" });
+      const res = (await response.json()) as CheckoutResult;
       if (res.status === "redirect") {
         // Off to Paymob's hosted checkout. The button stays disabled until the page changes.
         window.location.assign(res.url);

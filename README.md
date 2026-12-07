@@ -177,7 +177,8 @@ Paymob Unified Checkout (Intention API) → back to `/booking/<id>`, which shows
 - **Paid** is set only by the webhook `POST /api/paymob/webhook` after HMAC-SHA512 verification (timing-safe),
   integration, reference, amount and currency checks, inside one DB function (`apply_paymob_transaction`)
   that is idempotent (unique Paymob transaction id + row lock). The return redirect is never trusted.
-- Code: `src/lib/payments/` (config, Paymob client, HMAC, bookings), `src/app/(site)/booking/actions.ts`,
+- Code: `src/lib/payments/` (config, Paymob client, HMAC, bookings, checkout), `POST /api/bookings` (new booking),
+  `src/app/(site)/booking/actions.ts` (pay an existing booking),
   `src/app/api/paymob/webhook/route.ts`, `src/components/booking/`. Tables: `bookings`, `payments`
   (migration `20261207120000_bookings_payments.sql`), readable by admins only.
 - Switched off automatically until all `PAYMOB_*`, `APP_URL` and `SUPABASE_SECRET_KEY` are set (see `.env.example`).
